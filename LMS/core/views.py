@@ -139,7 +139,7 @@ def course_list_create(request):
         # Category filter
         if category:
             queryset = queryset.filter(
-                category__title__icontains=category.strip()
+                category_id=category.strip()
             )
 
         # Search filter
@@ -471,6 +471,7 @@ def course_detail_update(request, pk):
         )
         
 
+
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def enrollment_list_create(request):
@@ -479,8 +480,20 @@ def enrollment_list_create(request):
     if request.method == 'GET':
 
         if request.user.role == 'admin':
+
+            # Admin can see all enrollments
             enrollments = models.Enrollment.objects.all()
+
+        elif request.user.role == 'teacher':
+
+            # Teacher can see enrollments of own courses
+            enrollments = models.Enrollment.objects.filter(
+                course__instructor=request.user
+            )
+
         else:
+
+            # Student can see only own enrollments
             enrollments = models.Enrollment.objects.filter(
                 student=request.user
             )

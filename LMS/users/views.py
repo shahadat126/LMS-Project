@@ -1,14 +1,57 @@
+
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework import serializers, status
+
 from drf_spectacular.utils import extend_schema
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import CustomTokenObtainPairSerializer
-from rest_framework import status
 
 from users.models import User
-from .serializers import UserSerializer,AdminUserSerializer
+from django.conf import settings
+from django.core.mail import send_mail
+from django.contrib.auth.tokens import default_token_generator
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
 
+from .serializers import (
+    UserSerializer,
+    AdminUserSerializer,
+    CustomTokenObtainPairSerializer,
+    PasswordResetRequestSerializer,
+    PasswordResetConfirmSerializer,
+)
+
+
+# =====================================
+# Profile Serializer
+# =====================================
+
+class ProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+
+        fields = [
+            'id',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'mobile_no',
+            'role',
+        ]
+
+        read_only_fields = [
+            'id',
+            'username',
+            'role',
+        ]
+
+
+# =====================================
+# User Registration and List
+# =====================================
 
 @extend_schema(
     methods=['GET'],
@@ -36,6 +79,7 @@ def user_list_create(request):
             users = User.objects.filter(id=request.user.id)
 
         serializer = UserSerializer(users, many=True)
+
         return Response(serializer.data)
 
     elif request.method == 'POST':
@@ -44,6 +88,7 @@ def user_list_create(request):
 
         if serializer.is_valid():
             serializer.save()
+
             return Response(
                 serializer.data,
                 status=status.HTTP_201_CREATED
@@ -53,9 +98,58 @@ def user_list_create(request):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
+
+
+# =====================================
+# JWT Login
+# =====================================
+
 class CustomTokenObtainPairView(TokenObtainPairView):
+
     serializer_class = CustomTokenObtainPairSerializer
-    
+
+
+# =====================================
+# Profile View and Update
+# =====================================
+
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def profile_detail(request):
+
+    user = request.user
+
+    if request.method == 'GET':
+
+        serializer = ProfileSerializer(user)
+
+        return Response(serializer.data)
+
+    elif request.method == 'PATCH':
+
+        serializer = ProfileSerializer(
+            user,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response({
+                'message': 'Profile updated successfully.',
+                'profile': serializer.data
+            })
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+
+# =====================================
+# Admin User Management
+# =====================================
 
 @api_view(['GET', 'PATCH', 'DELETE'])
 @permission_classes([IsAuthenticated])
@@ -69,6 +163,7 @@ def admin_user_detail(request, pk):
 
     try:
         user = User.objects.get(pk=pk)
+
     except User.DoesNotExist:
         return Response(
             {'detail': 'User not found.'},
@@ -77,7 +172,9 @@ def admin_user_detail(request, pk):
 
     # GET: User details
     if request.method == 'GET':
+
         serializer = AdminUserSerializer(user)
+
         return Response(serializer.data)
 
     # PATCH: Update user
@@ -103,6 +200,7 @@ def admin_user_detail(request, pk):
 
         if serializer.is_valid():
             serializer.save()
+
             return Response(serializer.data)
 
         return Response(
@@ -131,3 +229,100 @@ def admin_user_detail(request, pk):
             {'message': 'User deleted successfully.'},
             status=status.HTTP_200_OK
         )
+
+@api_view(['POST'])
+def forgot_password(request):
+
+    serializer = PasswordResetRequestSerializer(data=request.data)
+
+    if serializer.is_valid():
+
+        email = serializer.validated_data['email']
+
+        user = User.objects.filter(
+            email__iexact=email,
+            is_active=True
+        ).first()
+
+        if user:
+
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+
+            token = default_token_generator.make_token(user)
+
+            reset_link = (
+                f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}"
+            )
+
+            subject = "LMS Password Reset"
+
+            message = f"""
+Hello {user.first_name or user.username},
+
+You requested to reset your LMS account password.
+
+Click the link below to reset your password:
+
+{reset_link}
+
+If you did not request this, please ignore this email.
+"""
+
+            send_mail(
+                subject,
+                message,
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False,
+            )
+
+        return Response({
+            'message': (
+                'If an account with that email exists, '
+                'a password reset link has been sent.'
+            )
+        }, status=status.HTTP_200_OK)
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+    
+@api_view(['POST'])
+def reset_password(request):
+
+    serializer = PasswordResetConfirmSerializer(data=request.data)
+
+    if serializer.is_valid():
+
+        uid = serializer.validated_data['uid']
+        token = serializer.validated_data['token']
+        new_password = serializer.validated_data['new_password']
+
+        try:
+            user_id = force_str(urlsafe_base64_decode(uid))
+            user = User.objects.get(pk=user_id, is_active=True)
+
+        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+
+            return Response({
+                'error': 'Invalid password reset link.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if not default_token_generator.check_token(user, token):
+
+            return Response({
+                'error': 'Invalid or expired password reset link.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save()
+
+        return Response({
+            'message': 'Password reset successfully.'
+        }, status=status.HTTP_200_OK)
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )

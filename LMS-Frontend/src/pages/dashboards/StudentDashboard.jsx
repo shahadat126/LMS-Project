@@ -13,6 +13,9 @@ function StudentDashboard() {
         <p>Your role: {user.role}</p>
 
         <p>You can explore and learn courses.</p>
+        <Link to="/student/profile" className="btn btn-outline-primary">
+          My Profile
+        </Link>
         <Link to="/student/courses" className="btn btn-success me-2">
           <i className="bi bi-book me-2"></i>
           Courses

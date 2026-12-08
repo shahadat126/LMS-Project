@@ -173,3 +173,13 @@ import os
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# =====================================
+# Email Configuration
+# =====================================
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+DEFAULT_FROM_EMAIL = 'LMS Support <noreply@lms.com>'
+
+FRONTEND_URL = 'http://localhost:5173'

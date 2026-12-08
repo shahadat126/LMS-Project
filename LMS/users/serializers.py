@@ -1,14 +1,21 @@
-
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from django.contrib.auth.password_validation import validate_password
+
 from .models import User
 
+
+# =====================================
+# User Registration Serializer
+# =====================================
 
 class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
+
         fields = [
             'id',
             'first_name',
@@ -26,6 +33,7 @@ class UserSerializer(serializers.ModelSerializer):
         }
 
     def create(self, validated_data):
+
         password = validated_data.pop('password')
 
         user = User.objects.create_user(
@@ -37,16 +45,18 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
 
+# =====================================
+# JWT Login Serializer
+# =====================================
+
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
-        # প্রথমে Simple JWT দিয়ে username ও password যাচাই
+
         data = super().validate(attrs)
 
-        # বর্তমানে authenticated user
         user = self.user
 
-        # JWT response-এর সঙ্গে user information যোগ
         data['user'] = {
             'id': user.id,
             'username': user.username,
@@ -59,10 +69,16 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         return data
 
+
+# =====================================
+# Admin User Management Serializer
+# =====================================
+
 class AdminUserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
+
         fields = [
             'id',
             'first_name',
@@ -75,3 +91,80 @@ class AdminUserSerializer(serializers.ModelSerializer):
         ]
 
         read_only_fields = ['id', 'username']
+
+
+# =====================================
+# Password Reset Request Serializer
+# =====================================
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+
+    email = serializers.EmailField(required=True)
+
+
+# =====================================
+# Password Reset Confirm Serializer
+# =====================================
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+
+    uid = serializers.CharField(required=True)
+
+    token = serializers.CharField(required=True)
+
+    new_password = serializers.CharField(
+        write_only=True,
+        required=True
+    )
+
+    confirm_password = serializers.CharField(
+        write_only=True,
+        required=True
+    )
+
+    def validate(self, attrs):
+
+        new_password = attrs.get('new_password')
+        confirm_password = attrs.get('confirm_password')
+
+        # Check password matching
+        if new_password != confirm_password:
+            raise serializers.ValidationError({
+                'confirm_password': 'Passwords do not match.'
+            })
+
+        # Check Django password validation rules
+        validate_password(new_password)
+
+        return attrs
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField(required=True)
+    token = serializers.CharField(required=True)
+
+    new_password = serializers.CharField(
+        write_only=True,
+        required=True
+    )
+
+    confirm_password = serializers.CharField(
+        write_only=True,
+        required=True
+    )
+
+    def validate(self, attrs):
+        new_password = attrs.get('new_password')
+        confirm_password = attrs.get('confirm_password')
+
+        if new_password != confirm_password:
+            raise serializers.ValidationError({
+                'confirm_password': 'Passwords do not match.'
+            })
+
+        validate_password(new_password)
+
+        return attrs

@@ -126,6 +126,9 @@ function AdminDashboard() {
           <i className="bi bi-people me-2"></i>
           Manage Users
         </Link>
+        <Link to="/admin/profile" className="btn btn-outline-primary">
+          My Profile
+        </Link>
         <Link to="/admin/categories" className="btn btn-primary">
           Manage Categories
         </Link>

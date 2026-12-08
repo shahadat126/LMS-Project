@@ -1,9 +1,8 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 
 function Login() {
-  // Get login function from AuthContext
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -15,18 +14,15 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
-  // Handle login form submission
+  // Handle login
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setLoading(true);
     setError("");
-    setSuccess("");
 
     try {
-      // Call login function from AuthContext
       const loggedInUser = await login(username, password);
 
       if (loggedInUser.role === "admin") {
@@ -38,10 +34,6 @@ function Login() {
       } else {
         setError("Invalid user role.");
       }
-
-      console.log("LOGIN SUCCESSFUL");
-      console.log("User:", loggedInUser.username);
-      console.log("Role:", loggedInUser.role);
     } catch (error) {
       console.error("LOGIN ERROR:", error.response?.data || error.message);
 
@@ -86,7 +78,7 @@ function Login() {
           </div>
 
           {/* Password */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="form-label">Password</label>
 
             <div className="input-group">
@@ -104,31 +96,26 @@ function Login() {
                 type="button"
                 className="btn btn-outline-secondary"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 <i
-                  className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}
+                  className={showPassword ? "bi bi-eye-slash" : "bi bi-eye"}
                 ></i>
               </button>
             </div>
           </div>
 
-          {/* Error Message */}
-          {error && (
-            <div className="alert alert-danger mt-3" role="alert">
-              {error}
-            </div>
-          )}
+          {/* Forgot Password */}
+          <div className="text-end mb-3">
+            <Link to="/forgot-password" className="text-decoration-none">
+              Forgot Password?
+            </Link>
+          </div>
 
-          {/* Success Message */}
-          {success && (
-            <div className="alert alert-success mt-3" role="alert">
-              {success}
-            </div>
-          )}
+          {/* Error Message */}
+          {error && <div className="alert alert-danger mt-3">{error}</div>}
 
           {/* Login Button */}
-          <div className="d-grid mt-4">
+          <div className="d-grid mt-3">
             <button
               type="submit"
               className="btn btn-primary btn-lg"
@@ -143,9 +130,9 @@ function Login() {
         <div className="text-center mt-4">
           <p className="text-muted">
             Don't have an account?{" "}
-            <a href="/register" className="text-decoration-none">
+            <Link to="/register" className="text-decoration-none">
               Register
-            </a>
+            </Link>
           </p>
         </div>
       </div>

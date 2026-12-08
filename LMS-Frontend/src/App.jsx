@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 
@@ -27,6 +28,8 @@ import MyCourses from "./pages/student/MyCourses";
 import PaymentHistory from "./pages/student/PaymentHistory";
 import StudentCertificates from "./pages/student/StudentCertificates";
 
+import Profile from "./pages/Profile";
+
 function App() {
   return (
     <BrowserRouter>
@@ -37,11 +40,15 @@ function App() {
 
         {/* Login */}
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
         {/* Admin routes */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+          <Route path="/admin/profile" element={<Profile />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route  path="/admin/users"  element={<UserManagement />}/>
+          <Route path="/admin/users" element={<UserManagement />} />
           <Route path="/admin/courses/create" element={<CreateCourse />} />
           <Route path="/admin/courses" element={<CourseList />} />
           <Route path="/admin/courses/edit/:id" element={<EditCourse />} />
@@ -51,16 +58,12 @@ function App() {
 
           <Route path="/admin/categories/edit/:id" element={<EditCategory />} />
           <Route path="/admin/courses/:id" element={<CourseDetails />} />
-          <Route
-            path="/admin/payments"
-            element={   <PaymentManagement />
-              
-            }
-          />
+          <Route path="/admin/payments" element={<PaymentManagement />} />
         </Route>
 
         {/* Teacher routes */}
         <Route element={<ProtectedRoute allowedRoles={["teacher"]} />}>
+          <Route path="/teacher/profile" element={<Profile />} />
           <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
           <Route path="/teacher/courses/create" element={<CreateCourse />} />
           <Route path="/teacher/courses" element={<CourseList />} />
@@ -71,6 +74,7 @@ function App() {
         {/* Student routes */}
         <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
           <Route path="/student/dashboard" element={<StudentDashboard />} />
+          <Route path="/student/profile" element={<Profile />} />
 
           <Route path="/student/courses" element={<CourseCatalog />} />
           <Route
@@ -83,8 +87,14 @@ function App() {
           />
           <Route path="/student/my-courses" element={<MyCourses />} />
           <Route path="/student/payment-history" element={<PaymentHistory />} />
-          <Route path="/student/learn/:courseId" element={<StudentLearning />}/>
-          <Route    path="/student/certificates"element={<StudentCertificates /> }/>
+          <Route
+            path="/student/learn/:courseId"
+            element={<StudentLearning />}
+          />
+          <Route
+            path="/student/certificates"
+            element={<StudentCertificates />}
+          />
         </Route>
 
         {/* Unauthorized */}

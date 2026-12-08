@@ -1,6 +1,7 @@
 from . import models
 from users.serializers import UserSerializer
 from .models import LessonProgress,Enrollment
+from users.models import User
 
 
 from rest_framework import serializers
@@ -75,18 +76,32 @@ class EnrollmentCourseSerializer(serializers.ModelSerializer):
             'is_active',
             'instructor_name',
         ]
-
+class EnrollmentStudentSerializer(serializers.ModelSerializer):
+    
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'first_name',
+            'last_name',
+            'username',
+            'email',
+        ]
 class EnrollmentSerializer(serializers.ModelSerializer):
-
+    
     course_details = EnrollmentCourseSerializer(
         source='course',
+        read_only=True
+    )
+
+    student_details = EnrollmentStudentSerializer(
+        source='student',
         read_only=True
     )
 
     class Meta:
         model = models.Enrollment
         fields = '__all__'
-
 class EnrollmentProgressSerializer(serializers.Serializer):
     
     progress = serializers.IntegerField(

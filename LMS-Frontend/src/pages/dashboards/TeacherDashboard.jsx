@@ -13,20 +13,19 @@ function TeacherDashboard() {
         <p>Your role: {user.role}</p>
 
         <p>You can manage your courses and lessons.</p>
-         <Link to="/teacher/courses/create" className="btn btn-primary">
+        <Link to="/teacher/courses/create" className="btn btn-primary">
           <i className="bi bi-plus-circle me-2"></i>
           Create New Course
         </Link>
-         <Link to="/teacher/courses" className="btn btn-success me-2">
+        <Link to="/teacher/profile" className="btn btn-outline-primary">
+          My Profile
+        </Link>
+        <Link to="/teacher/courses" className="btn btn-success me-2">
           <i className="bi bi-book me-2"></i>
           Manage Courses
         </Link>
 
-        <button
-          className="btn btn-danger"
-          onClick={logout}
-        >
-       
+        <button className="btn btn-danger" onClick={logout}>
           Logout
         </button>
       </div>
