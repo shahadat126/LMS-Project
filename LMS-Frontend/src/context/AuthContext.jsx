@@ -1,4 +1,11 @@
-import { createContext, useContext, useState } from "react";
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+} from "react";
+
 import api from "../services/api";
 
 // Create Authentication Context
@@ -6,6 +13,7 @@ const AuthContext = createContext(null);
 
 // Authentication Provider
 export function AuthProvider({ children }) {
+
   // Previously logged-in user from sessionStorage
   const [user, setUser] = useState(() => {
     try {
@@ -19,15 +27,13 @@ export function AuthProvider({ children }) {
 
   // Login function
   const login = async (username, password) => {
-    // Send login request to Django API
+
     const response = await api.post("users/login/", {
       username,
       password,
     });
 
     const { access, refresh, user } = response.data;
-    console.log("Login Response:", response.data);
-    console.log("Logged-in User Role:", user?.role);
 
     // Validate API response
     if (!access || !refresh || !user) {
@@ -46,18 +52,58 @@ export function AuthProvider({ children }) {
   };
 
   // Logout function
-  const logout = () => {
-    sessionStorage.removeItem("access");
-    sessionStorage.removeItem("refresh");
-    sessionStorage.removeItem("user");
+  const logout = async () => {
 
-    setUser(null);
+    const refreshToken = sessionStorage.getItem("refresh");
+
+    try {
+      // Send refresh token to Django backend
+      if (refreshToken) {
+        await api.post("users/logout/", {
+          refresh: refreshToken,
+        });
+      }
+
+    } catch (error) {
+      console.error(
+        "Backend Logout Error:",
+        error.response?.data || error.message
+      );
+
+    } finally {
+      // Clear local authentication data
+      sessionStorage.removeItem("access");
+      sessionStorage.removeItem("refresh");
+      sessionStorage.removeItem("user");
+
+      // Update React state
+      setUser(null);
+    }
   };
 
-  // Authentication status
-  const isAuthenticated = Boolean(user && sessionStorage.getItem("access"));
+  // Clear user state if token refresh fails
+  useEffect(() => {
+    const handleAuthLogout = () => {
+      sessionStorage.removeItem("access");
+      sessionStorage.removeItem("refresh");
+      sessionStorage.removeItem("user");
 
-  // Share authentication data with child components
+      setUser(null);
+    };
+
+    window.addEventListener("auth:logout", handleAuthLogout);
+
+    return () => {
+      window.removeEventListener("auth:logout", handleAuthLogout);
+    };
+  }, []);
+
+  // Authentication status
+  const isAuthenticated = Boolean(
+    user && sessionStorage.getItem("access")
+  );
+
+  // Share authentication data
   const value = {
     user,
     isAuthenticated,
@@ -65,7 +111,11 @@ export function AuthProvider({ children }) {
     logout,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 // Custom hook

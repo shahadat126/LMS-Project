@@ -1,5 +1,7 @@
 
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import serializers, status
@@ -20,6 +22,7 @@ from .serializers import (
     CustomTokenObtainPairSerializer,
     PasswordResetRequestSerializer,
     PasswordResetConfirmSerializer,
+    LogoutSerializer
 )
 
 
@@ -321,6 +324,33 @@ def reset_password(request):
         return Response({
             'message': 'Password reset successfully.'
         }, status=status.HTTP_200_OK)
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def logout_view(request):
+
+    serializer = LogoutSerializer(data=request.data)
+
+    if serializer.is_valid():
+
+        try:
+            refresh_token = serializer.validated_data['refresh']
+
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+
+            return Response({
+                'message': 'Logout successful.'
+            }, status=status.HTTP_200_OK)
+
+        except Exception:
+            return Response({
+                'error': 'Invalid or expired refresh token.'
+            }, status=status.HTTP_400_BAD_REQUEST)
 
     return Response(
         serializer.errors,

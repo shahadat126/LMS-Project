@@ -168,3 +168,6 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         validate_password(new_password)
 
         return attrs
+
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField(required=True)

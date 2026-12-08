@@ -43,4 +43,9 @@ path(
     views.reset_password,
     name='reset-password'
 ),
+path(
+    'logout/',
+    views.logout_view,
+    name='logout'
+),
 ]
