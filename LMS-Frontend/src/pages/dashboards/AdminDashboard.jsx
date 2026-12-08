@@ -179,13 +179,7 @@ function AdminDashboard() {
           </p>
         </div>
 
-        <button
-          className="btn btn-danger"
-          onClick={logout}
-        >
-          Logout
-        </button>
-      </div>
+              </div>
 
       {loading ? (
         <div className="text-center py-5">
@@ -323,52 +317,7 @@ function AdminDashboard() {
         </>
       )}
 
-      {/* Management */}
-      <h4 className="mb-3">Management</h4>
-
-      <div className="d-flex flex-wrap gap-3">
-
-        <Link to="/admin/users" className="btn btn-info">
-          <i className="bi bi-people me-2"></i>
-          Manage Users
-        </Link>
-
-        <Link
-          to="/admin/profile"
-          className="btn btn-outline-primary"
-        >
-          My Profile
-        </Link>
-
-        <Link
-          to="/admin/categories"
-          className="btn btn-primary"
-        >
-          Manage Categories
-        </Link>
-
-        <Link
-          to="/admin/courses/create"
-          className="btn btn-primary"
-        >
-          Create New Course
-        </Link>
-
-        <Link
-          to="/admin/courses"
-          className="btn btn-success"
-        >
-          Manage Courses
-        </Link>
-
-        <Link
-          to="/admin/payments"
-          className="btn btn-outline-primary"
-        >
-          Payment Management
-        </Link>
-
-      </div>
+      
     </div>
   );
 }

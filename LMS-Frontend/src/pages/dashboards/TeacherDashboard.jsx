@@ -218,50 +218,7 @@ function TeacherDashboard() {
 
       </div>
 
-      {/* Dashboard Actions */}
-      <div className="card p-4 mt-4">
-
-        <h4>Course Management</h4>
-
-        <p>
-          You can manage your courses and lessons from here.
-        </p>
-
-        <div className="d-flex flex-wrap gap-2">
-
-          <Link
-            to="/teacher/courses/create"
-            className="btn btn-primary"
-          >
-            <i className="bi bi-plus-circle me-2"></i>
-            Create New Course
-          </Link>
-
-          <Link
-            to="/teacher/courses"
-            className="btn btn-success"
-          >
-            <i className="bi bi-book me-2"></i>
-            Manage Courses
-          </Link>
-
-          <Link
-            to="/teacher/profile"
-            className="btn btn-outline-primary"
-          >
-            My Profile
-          </Link>
-
-          <button
-            className="btn btn-danger"
-            onClick={logout}
-          >
-            Logout
-          </button>
-
-        </div>
-
-      </div>
+           
 
     </div>
   );
