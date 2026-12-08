@@ -49,6 +49,7 @@ class UserSerializer(serializers.ModelSerializer):
 # JWT Login Serializer
 # =====================================
 
+
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
@@ -56,6 +57,18 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
 
         user = self.user
+
+        request = self.context.get('request')
+
+        profile_image = None
+
+        if user.profile_image:
+            profile_image = user.profile_image.url
+
+            if request:
+                profile_image = request.build_absolute_uri(
+                    profile_image
+                )
 
         data['user'] = {
             'id': user.id,
@@ -65,6 +78,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'email': user.email,
             'role': user.role,
             'mobile_no': user.mobile_no,
+            'profile_image': profile_image,
         }
 
         return data
@@ -171,3 +185,26 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField(required=True)
+    
+
+class ProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+
+        fields = [
+            'id',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'mobile_no',
+            'role',
+            'profile_image',
+        ]
+
+        read_only_fields = [
+            'id',
+            'username',
+            'role',
+        ]

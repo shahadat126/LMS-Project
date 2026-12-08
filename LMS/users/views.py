@@ -22,7 +22,8 @@ from .serializers import (
     CustomTokenObtainPairSerializer,
     PasswordResetRequestSerializer,
     PasswordResetConfirmSerializer,
-    LogoutSerializer
+    LogoutSerializer,
+    ProfileSerializer,
 )
 
 
@@ -30,26 +31,7 @@ from .serializers import (
 # Profile Serializer
 # =====================================
 
-class ProfileSerializer(serializers.ModelSerializer):
 
-    class Meta:
-        model = User
-
-        fields = [
-            'id',
-            'username',
-            'first_name',
-            'last_name',
-            'email',
-            'mobile_no',
-            'role',
-        ]
-
-        read_only_fields = [
-            'id',
-            'username',
-            'role',
-        ]
 
 
 # =====================================
@@ -116,6 +98,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 # Profile View and Update
 # =====================================
 
+
 @api_view(['GET', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def profile_detail(request):
@@ -124,7 +107,10 @@ def profile_detail(request):
 
     if request.method == 'GET':
 
-        serializer = ProfileSerializer(user)
+        serializer = ProfileSerializer(
+            user,
+            context={'request': request}
+        )
 
         return Response(serializer.data)
 
@@ -133,7 +119,8 @@ def profile_detail(request):
         serializer = ProfileSerializer(
             user,
             data=request.data,
-            partial=True
+            partial=True,
+            context={'request': request}
         )
 
         if serializer.is_valid():

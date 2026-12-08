@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -44,8 +43,8 @@ function Navbar() {
     role === "admin"
       ? "/admin/dashboard"
       : role === "teacher"
-      ? "/teacher/dashboard"
-      : "/student/dashboard";
+        ? "/teacher/dashboard"
+        : "/student/dashboard";
 
   const handleLogout = async () => {
     setMenuOpen(false);
@@ -55,7 +54,6 @@ function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg lms-navbar sticky-top">
       <div className="container-fluid px-lg-4">
-
         {/* Brand */}
         <NavLink
           className="navbar-brand lms-brand"
@@ -83,22 +81,17 @@ function Navbar() {
 
         {/* Navigation */}
         <div
-          className={`collapse navbar-collapse ${
-            menuOpen ? "show" : ""
-          }`}
+          className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`}
           id="mainNavbar"
         >
           <ul className="navbar-nav mx-lg-auto my-3 my-lg-0">
-
             {links.map((item) => (
               <li className="nav-item mx-lg-1" key={item.path}>
                 <NavLink
                   to={item.path}
                   end={item.path.endsWith("/courses")}
                   className={({ isActive }) =>
-                    `nav-link lms-nav-link ${
-                      isActive ? "active" : ""
-                    }`
+                    `nav-link lms-nav-link ${isActive ? "active" : ""}`
                   }
                   onClick={() => setMenuOpen(false)}
                 >
@@ -106,33 +99,36 @@ function Navbar() {
                 </NavLink>
               </li>
             ))}
-
           </ul>
 
           {/* User Info */}
           <div className="lms-user-section">
-
             <div className="lms-user-info">
-              <i className="bi bi-person-circle"></i>
+              {/* Profile Image */}
+              {user?.profile_image ? (
+                <img
+                  src={user.profile_image}
+                  alt="Profile"
+                  className="lms-navbar-avatar"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : (
+                <i className="bi bi-person-circle"></i>
+              )}
 
               <span>{user?.username}</span>
 
-              <span className="lms-role">
-                {role}
-              </span>
+              <span className="lms-role">{role}</span>
             </div>
 
-            <button
-              className="lms-logout-btn"
-              onClick={handleLogout}
-            >
+            <button className="lms-logout-btn" onClick={handleLogout}>
               <i className="bi bi-box-arrow-right me-1"></i>
               Logout
             </button>
-
           </div>
         </div>
-
       </div>
     </nav>
   );

@@ -35,20 +35,33 @@ export function AuthProvider({ children }) {
 
     const { access, refresh, user } = response.data;
 
-    // Validate API response
     if (!access || !refresh || !user) {
       throw new Error("Invalid login response from server.");
     }
 
-    // Save authentication data
     sessionStorage.setItem("access", access);
     sessionStorage.setItem("refresh", refresh);
     sessionStorage.setItem("user", JSON.stringify(user));
 
-    // Update React state
     setUser(user);
 
     return user;
+  };
+
+  // Update logged-in user information
+  const updateUser = (updatedData) => {
+
+    const updatedUser = {
+      ...user,
+      ...updatedData,
+    };
+
+    sessionStorage.setItem(
+      "user",
+      JSON.stringify(updatedUser)
+    );
+
+    setUser(updatedUser);
   };
 
   // Logout function
@@ -57,7 +70,6 @@ export function AuthProvider({ children }) {
     const refreshToken = sessionStorage.getItem("refresh");
 
     try {
-      // Send refresh token to Django backend
       if (refreshToken) {
         await api.post("users/logout/", {
           refresh: refreshToken,
@@ -71,18 +83,17 @@ export function AuthProvider({ children }) {
       );
 
     } finally {
-      // Clear local authentication data
       sessionStorage.removeItem("access");
       sessionStorage.removeItem("refresh");
       sessionStorage.removeItem("user");
 
-      // Update React state
       setUser(null);
     }
   };
 
   // Clear user state if token refresh fails
   useEffect(() => {
+
     const handleAuthLogout = () => {
       sessionStorage.removeItem("access");
       sessionStorage.removeItem("refresh");
@@ -96,6 +107,7 @@ export function AuthProvider({ children }) {
     return () => {
       window.removeEventListener("auth:logout", handleAuthLogout);
     };
+
   }, []);
 
   // Authentication status
@@ -109,6 +121,7 @@ export function AuthProvider({ children }) {
     isAuthenticated,
     login,
     logout,
+    updateUser,
   };
 
   return (
@@ -120,6 +133,7 @@ export function AuthProvider({ children }) {
 
 // Custom hook
 export function useAuth() {
+
   const context = useContext(AuthContext);
 
   if (!context) {
