@@ -1,10 +1,12 @@
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 
 function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname;
 
   // Form states
   const [username, setUsername] = useState("");
@@ -25,15 +27,21 @@ function Login() {
     try {
       const loggedInUser = await login(username, password);
 
+      let dashboardPath = "";
+
       if (loggedInUser.role === "admin") {
-        navigate("/admin/dashboard");
+        dashboardPath = "/admin/dashboard";
       } else if (loggedInUser.role === "teacher") {
-        navigate("/teacher/dashboard");
+        dashboardPath = "/teacher/dashboard";
       } else if (loggedInUser.role === "student") {
-        navigate("/student/dashboard");
+        dashboardPath = "/student/dashboard";
       } else {
         setError("Invalid user role.");
+        return;
       }
+
+      // Return to previous page if available
+      navigate(from || dashboardPath, { replace: true });
     } catch (error) {
       console.error("LOGIN ERROR:", error.response?.data || error.message);
 

@@ -136,6 +136,19 @@ def course_list_create(request):
 
         queryset = models.Course.objects.all()
 
+# Guest and Student can see only active courses
+        if (
+            not request.user.is_authenticated
+            or request.user.role == 'student'
+        ):
+            queryset = queryset.filter(is_active=True)
+
+        # Teacher can see only their own courses
+        elif request.user.role == 'teacher':
+            queryset = queryset.filter(
+                instructor=request.user
+            )   
+
         # Category filter
         if category:
             queryset = queryset.filter(
@@ -334,24 +347,27 @@ def lesson_create_list(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-@api_view(['GET', 'PUT', 'PATCH','DELETE'])
+
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def course_detail_update(request, pk):
-
-    # Require login
-    if not request.user.is_authenticated:
-        return Response(
-            {'detail': 'Authentication required'},
-            status=status.HTTP_401_UNAUTHORIZED
-        )
 
     course = get_object_or_404(
         models.Course,
         pk=pk
     )
 
+    # =========================
     # GET: View Course Details
+    # =========================
     if request.method == 'GET':
+
+        # Guest cannot view course details
+        if not request.user.is_authenticated:
+            return Response(
+                {'detail': 'Authentication required'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
 
         is_admin = request.user.role == 'admin'
 
@@ -367,7 +383,9 @@ def course_detail_update(request, pk):
 
         if not (is_admin or is_teacher or is_student):
             return Response(
-                {'detail': 'You do not have permission to view this course'},
+                {
+                    'detail': 'You do not have permission to view this course'
+                },
                 status=status.HTTP_403_FORBIDDEN
             )
 
@@ -378,22 +396,38 @@ def course_detail_update(request, pk):
 
         return Response(serializer.data)
 
-    # PUT, PATCH, DELETE: Only Admin or Course Instructor
+    # =========================
+    # PUT, PATCH, DELETE
+    # Only Admin or Course Instructor
+    # =========================
+
+    if not request.user.is_authenticated:
+        return Response(
+            {'detail': 'Authentication required'},
+            status=status.HTTP_401_UNAUTHORIZED
+        )
+
     permission = IsCourseInstructorOrAdmin()
 
     if not permission.has_permission(request, None):
         return Response(
-            {'detail': 'Only teachers and admins can manage this course'},
+            {
+                'detail': 'Only teachers and admins can manage this course'
+            },
             status=status.HTTP_403_FORBIDDEN
         )
 
-    if not permission.has_object_permission(request, None, course):
+    if not permission.has_object_permission(
+        request, None, course
+    ):
         return Response(
-            {'detail': 'You can only manage your own courses'},
+            {
+                'detail': 'You can only manage your own courses'
+            },
             status=status.HTTP_403_FORBIDDEN
         )
 
-    # PUT / PATCH: Update Course
+    # Update Course
     if request.method in ['PUT', 'PATCH']:
 
         serializer = serializers.CourseSerializer(
@@ -412,7 +446,7 @@ def course_detail_update(request, pk):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    # DELETE: Delete Course
+    # Delete Course
     elif request.method == 'DELETE':
 
         course.delete()
@@ -421,56 +455,6 @@ def course_detail_update(request, pk):
             {'message': 'Course deleted successfully'},
             status=status.HTTP_200_OK
         )
-
-    course = get_object_or_404(
-        models.Course,
-        pk=pk
-    )
-
-    if not permission.has_object_permission(
-        request, None, course
-    ):
-        return Response(
-            {'detail': 'You can only edit your own courses'},
-            status=status.HTTP_403_FORBIDDEN
-        )
-
-    if request.method == 'GET':
-
-        serializer = serializers.CourseSerializer(
-            course,
-            context={'request': request}
-        )
-
-        return Response(serializer.data)
-
-    elif request.method in ['PUT', 'PATCH']:
-
-        serializer = serializers.CourseSerializer(
-            course,
-            data=request.data,
-            partial=(request.method == 'PATCH'),
-            context={'request': request}
-        )
-
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
-    elif request.method == 'DELETE':
-    
-        course.delete()
-
-        return Response(
-            {'message': 'Course deleted successfully'},
-            status=status.HTTP_200_OK
-        )
-        
-
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])

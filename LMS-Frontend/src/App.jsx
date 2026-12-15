@@ -1,10 +1,4 @@
-
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
@@ -45,64 +39,36 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* Public Routes */}
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
+        <Route path="/" element={<Navigate to="/student/courses" replace />} />
 
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
-        <Route
-          path="/reset-password/:uid/:token"
-          element={<ResetPassword />}
-        />
+        <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
+        {/* Public Course Catalog */}
+        <Route element={<AppLayout />}>
+          <Route path="/student/courses" element={<CourseCatalog />} />
+        </Route>
 
         {/* Admin Routes */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
           <Route element={<AppLayout />}>
+            <Route path="/admin/profile" element={<Profile />} />
 
-            <Route
-              path="/admin/profile"
-              element={<Profile />}
-            />
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
-            <Route
-              path="/admin/dashboard"
-              element={<AdminDashboard />}
-            />
+            <Route path="/admin/users" element={<UserManagement />} />
 
-            <Route
-              path="/admin/users"
-              element={<UserManagement />}
-            />
+            <Route path="/admin/courses/create" element={<CreateCourse />} />
 
-            <Route
-              path="/admin/courses/create"
-              element={<CreateCourse />}
-            />
+            <Route path="/admin/courses" element={<CourseList />} />
 
-            <Route
-              path="/admin/courses"
-              element={<CourseList />}
-            />
+            <Route path="/admin/courses/edit/:id" element={<EditCourse />} />
 
-            <Route
-              path="/admin/courses/edit/:id"
-              element={<EditCourse />}
-            />
-
-            <Route
-              path="/admin/categories"
-              element={<CategoryList />}
-            />
+            <Route path="/admin/categories" element={<CategoryList />} />
 
             <Route
               path="/admin/categories/create"
@@ -114,74 +80,37 @@ function App() {
               element={<EditCategory />}
             />
 
-            <Route
-              path="/admin/courses/:id"
-              element={<CourseDetails />}
-            />
+            <Route path="/admin/courses/:id" element={<CourseDetails />} />
 
-            <Route
-              path="/admin/payments"
-              element={<PaymentManagement />}
-            />
-
+            <Route path="/admin/payments" element={<PaymentManagement />} />
           </Route>
         </Route>
 
         {/* Teacher Routes */}
         <Route element={<ProtectedRoute allowedRoles={["teacher"]} />}>
           <Route element={<AppLayout />}>
+            <Route path="/teacher/profile" element={<Profile />} />
 
-            <Route
-              path="/teacher/profile"
-              element={<Profile />}
-            />
+            <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
 
-            <Route
-              path="/teacher/dashboard"
-              element={<TeacherDashboard />}
-            />
+            <Route path="/teacher/courses/create" element={<CreateCourse />} />
 
-            <Route
-              path="/teacher/courses/create"
-              element={<CreateCourse />}
-            />
+            <Route path="/teacher/courses" element={<CourseList />} />
 
-            <Route
-              path="/teacher/courses"
-              element={<CourseList />}
-            />
+            <Route path="/teacher/courses/edit/:id" element={<EditCourse />} />
 
-            <Route
-              path="/teacher/courses/edit/:id"
-              element={<EditCourse />}
-            />
-
-            <Route
-              path="/teacher/courses/:id"
-              element={<CourseDetails />}
-            />
-
+            <Route path="/teacher/courses/:id" element={<CourseDetails />} />
           </Route>
         </Route>
 
         {/* Student Routes */}
         <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
           <Route element={<AppLayout />}>
+            <Route path="/student/dashboard" element={<StudentDashboard />} />
 
-            <Route
-              path="/student/dashboard"
-              element={<StudentDashboard />}
-            />
+            <Route path="/student/profile" element={<Profile />} />
 
-            <Route
-              path="/student/profile"
-              element={<Profile />}
-            />
-
-            <Route
-              path="/student/courses"
-              element={<CourseCatalog />}
-            />
+            
 
             <Route
               path="/student/courses/:id"
@@ -193,10 +122,7 @@ function App() {
               element={<PaymentForm />}
             />
 
-            <Route
-              path="/student/my-courses"
-              element={<MyCourses />}
-            />
+            <Route path="/student/my-courses" element={<MyCourses />} />
 
             <Route
               path="/student/payment-history"
@@ -212,22 +138,14 @@ function App() {
               path="/student/certificates"
               element={<StudentCertificates />}
             />
-
           </Route>
         </Route>
 
         {/* Unauthorized */}
-        <Route
-          path="/unauthorized"
-          element={<Unauthorized />}
-        />
+        <Route path="/unauthorized" element={<Unauthorized />} />
 
         {/* Unknown Route */}
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
