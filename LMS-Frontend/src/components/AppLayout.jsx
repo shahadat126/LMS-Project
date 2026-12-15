@@ -7,7 +7,7 @@ function AppLayout() {
       <Navbar />
 
       <main style={{ padding: "30px", minHeight: "80vh" }}>
-        <h2>AppLayout is working!</h2>
+        <h2>Welcome to our join with us !</h2>
 
         <Outlet />
       </main>

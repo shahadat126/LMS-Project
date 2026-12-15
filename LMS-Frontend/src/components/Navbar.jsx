@@ -123,7 +123,7 @@ function Navbar() {
 
               <NavLink
                 to="/login"
-                className="btn btn-outline-primary me-2"
+                className="btn btn-success me-2"
                 onClick={() => setMenuOpen(false)}
               >
                 Login
@@ -131,7 +131,7 @@ function Navbar() {
 
               <NavLink
                 to="/register"
-                className="btn btn-primary"
+                className="btn btn-success"
                 onClick={() => setMenuOpen(false)}
               >
                 Register

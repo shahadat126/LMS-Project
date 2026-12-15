@@ -186,7 +186,7 @@ function StudentCourseDetails() {
             </button>
           )}
 
-          <Link to="/student/courses" className="btn btn-secondary mt-3">
+          <Link to="/student/courses" className="btn btn-secondary ">
             Back to Courses
           </Link>
         </div>
