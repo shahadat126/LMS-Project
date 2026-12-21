@@ -1,4 +1,4 @@
-# 🎓 Learning Management System (LMS)
+#  Learning Management System (LMS)
 
 A full-stack Learning Management System built using Django, Django REST Framework (DRF), React.js, and JWT Authentication.
 
@@ -6,7 +6,7 @@ The platform provides a centralized environment where students can explore cours
 
 ---
 
-## 📌 Project Overview
+## Project Overview
 
 The Learning Management System is designed to simplify online education and course management.
 
@@ -20,9 +20,9 @@ The application follows a decoupled frontend and backend architecture using REST
 
 ---
 
-## ✨ Features
+## Features
 
-### 🔐 Authentication and Authorization
+## Authentication and Authorization
 
 - User registration and login
 - JWT-based authentication
@@ -32,7 +32,7 @@ The application follows a decoupled frontend and backend architecture using REST
 - Forgot password and reset password
 - User profile management
 
-### 👨‍💼 Admin Features
+###  Admin Features
 
 - Admin dashboard
 - User management
@@ -42,7 +42,7 @@ The application follows a decoupled frontend and backend architecture using REST
 - Enrollment management
 - Payment management
 
-### 👨‍🏫 Teacher Features
+###  Teacher Features
 
 - Teacher dashboard
 - Create, update, and manage courses
@@ -50,7 +50,7 @@ The application follows a decoupled frontend and backend architecture using REST
 - View assigned courses
 - Monitor course enrollments
 
-### 👨‍🎓 Student Features
+###  Student Features
 
 - Student dashboard
 - Browse available courses
@@ -62,16 +62,15 @@ The application follows a decoupled frontend and backend architecture using REST
 - View payment history
 - Download certificates
 
-### 🌐 Public Features
+###  Public Features
 
-
+-Responsive Home page
 - Public course catalog
 - Course pagination
 - Login and registration pages
 
 ---
 
-## 🛠️ Tech Stack
 
 ### Backend
 
@@ -100,7 +99,7 @@ The application follows a decoupled frontend and backend architecture using REST
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```text
 LMS-Project/
@@ -118,7 +117,7 @@ LMS-Project/
 
 ---
 
-## ⚙️ Setup Instructions
+##  Setup Instructions
 
 ### 1. Clone the Repository
 
@@ -231,7 +230,7 @@ http://localhost:5173/
 
 ---
 
-## 🔑 User Roles
+## User Roles
 
 | Role | Responsibilities |
 |------|------------------|
@@ -241,7 +240,7 @@ http://localhost:5173/
 
 ---
 
-## 🚀 Future Improvements
+##  Future Improvements
 
 - Online payment gateway integration
 - Course search and advanced filtering
@@ -252,12 +251,12 @@ http://localhost:5173/
 
 ---
 
-## 👨‍💻 Developer
+##  Developer
 
 Developed by [Shahadat](https://github.com/shahadat126).
 
 ---
 
-## ⭐ Support
+
 
 If you find this project useful, please give it a star on GitHub.
