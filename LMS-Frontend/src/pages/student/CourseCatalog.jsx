@@ -62,7 +62,7 @@ function CourseCatalog() {
         setCourses(data.results || []);
         setTotalCourses(data.count || 0);
         setTotalPages(
-          Math.max(1, Math.ceil((data.count || 0) / 5))
+          Math.max(1, Math.ceil((data.count || 0) / 6))
         );
       }
 

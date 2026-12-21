@@ -69,7 +69,7 @@ function CourseList() {
       const count = response.data.count || 0;
 
       setTotalCourses(count);
-      setTotalPages(Math.ceil(count / 5));
+      setTotalPages(Math.ceil(count / 6));
     } catch (err) {
       console.error("Course fetching error:", err);
       setError(

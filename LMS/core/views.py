@@ -173,7 +173,7 @@ def course_list_create(request):
 
         # Pagination
         paginator = PageNumberPagination()
-        paginator.page_size = 5
+        paginator.page_size = 6
 
         paginated_queryset = paginator.paginate_queryset(
             queryset,
@@ -932,7 +932,19 @@ def lesson_progress_list_create(request):
             'is_completed',
             'updated_at'
         ]
+    ) 
+    serializer = LessonProgressSerializer(progress)
+
+    return Response(
+        {
+            "message": "Lesson completed successfully.",
+            "lesson_progress": serializer.data,
+            "course_progress": enrollment.progress,
+            "is_course_completed": enrollment.is_completed
+        },
+        status=status.HTTP_200_OK
     )
+    
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
